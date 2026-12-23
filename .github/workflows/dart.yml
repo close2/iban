@@ -5,26 +5,45 @@ on:
     branches: [ master ]
   pull_request:
     branches: [ master ]
+  # Called by publish.yml.
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
-        sdk: [stable, dev]
+        # 3.0.0 is the lower bound of the SDK constraint in pubspec.yaml.
+        sdk: ['3.0.0', stable, dev]
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: dart-lang/setup-dart@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: ${{ matrix.sdk }}
 
       - name: Install dependencies
         run: dart pub get
 
+      # The formatter output depends on the SDK version.
+      - name: Check formatting
+        if: matrix.sdk == 'stable'
+        run: dart format --output=none --set-exit-if-changed .
+
       - name: Analyze project source
         run: dart analyze
 
       - name: Run tests
         run: dart test
+
+      # String.toUpperCase and int behave differently on the web.
+      - name: Run tests compiled to JavaScript
+        if: matrix.sdk == 'stable'
+        run: dart test -p node
