@@ -1,7 +1,12 @@
 part of '../iban.dart';
 
 final _structureBlock = RegExp(r'(.{3})');
-final Map<String, RegExp> _regexCache = {};
+
+/// Compiled regular expressions by country code and structure.
+///
+/// The country code alone is not sufficient, because users may create their own
+/// [Specification]s.
+final Map<(String, String), RegExp> _regexCache = {};
 
 /// Create a new Specification for a valid IBAN number.
 class Specification {
@@ -27,7 +32,8 @@ class Specification {
 
   /// Check if the passed iban is valid according to this specification.
   bool isValid(String iban) {
-    final regex = _regexCache.putIfAbsent(countryCode, () => RegExp(regexDef));
+    final regex = _regexCache
+        .putIfAbsent((countryCode, structure), () => RegExp(regexDef));
     return length == iban.length &&
         countryCode == iban.substring(0, 2) &&
         regex.hasMatch(iban) &&
