@@ -12,6 +12,7 @@ part 'src/specifications.dart';
 // I tried to keep the same algorithms, so that bugfixes and changes in the original iban.js library can
 // be merged into this library.
 
+final _nonAscii = RegExp(r'[^\x00-\x7F]');
 final _nonAlphaNum = RegExp(r'[^a-zA-Z0-9]');
 final _every4Chars = RegExp(r'(.{4})(?!$)');
 
@@ -32,7 +33,15 @@ String _stripSpaces(String iban) {
 }
 
 /// Check if an IBAN is valid.
+///
+/// If [sanitize] is true, spaces are removed and the iban is converted to
+/// uppercase before it is checked. All other invalid characters make the iban
+/// invalid.
 bool isValid(String iban, {bool sanitize = true}) {
+  // Must be checked before converting to uppercase, because some non-ASCII
+  // characters have an ASCII uppercase mapping (for instance 'ſ' -> 'S').
+  if (_nonAscii.hasMatch(iban)) return false;
+
   final normalized = sanitize ? _stripSpaces(iban) : iban;
 
   if (normalized.length < 2) return false;
