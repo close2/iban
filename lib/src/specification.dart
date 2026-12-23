@@ -62,5 +62,9 @@ String _parseStructure(String countryCode, String structure) {
     return '([$format]{$repeats})';
   });
 
-  return '^$countryCode[0-9]{2}${regex.join()}\$';
+  // Check digits are calculated as 98 - (0..96) and therefore always between 02
+  // and 98. 00, 01 and 99 would pass the mod 97 check, but are not valid.
+  const checkDigits = '(?:0[2-9]|[1-8][0-9]|9[0-8])';
+
+  return '^$countryCode$checkDigits${regex.join()}\$';
 }
