@@ -31,7 +31,7 @@ class Specification {
     return length == iban.length &&
         countryCode == iban.substring(0, 2) &&
         regex.hasMatch(iban) &&
-        mod97(_iso13616Prepare(iban), onError: (_) => -1) == 1;
+        _mod97(iban) == 1;
   }
 }
 

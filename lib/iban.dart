@@ -1,7 +1,5 @@
 library;
 
-import 'package:mod97/mod97.dart';
-
 part 'src/helpers.dart';
 part 'src/specification.dart';
 part 'src/specifications.dart';
