@@ -12,9 +12,6 @@ topics:
 environment:
   sdk: '^3.0.0'
 
-dependencies:
-  mod97: '^1.0.0'
-
 dev_dependencies:
   # Wide range, so that tests can run with the oldest supported SDK.
   lints: '>=3.0.0 <7.0.0'
